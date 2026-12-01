@@ -1,0 +1,16 @@
+[
+    {
+        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "name": "iphone20",
+        "description": "iphone 20 pro",
+        "price": 130298.0,
+        "quantity": 233
+    },
+    {
+        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "name": "samsung",
+        "description": "samsung galaxy 20 ultra",
+        "price": 130298.0,
+        "quantity": 233
+    }
+]
