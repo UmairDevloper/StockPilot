@@ -18,11 +18,12 @@ from app.models.product import Product
 
 app = FastAPI()
 
-
+# Health check endpoint
 @app.get("/")
 async def root():
     return {"message": "Hello World"}
 
+#--------------------------- Customer endpoints---------------------------
 
 @app.post("/createCustomers")
 async def create(customer: Customer):
@@ -49,6 +50,9 @@ async def delete(customer_id: str):
     return delete_customer(customer_id)
 
 
+
+
+#--------------------------- Product endpoints---------------------------
 @app.post("/createProducts")
 async def createProduct(product: Product):
     return create_product(product)
