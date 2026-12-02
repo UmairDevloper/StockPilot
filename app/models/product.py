@@ -12,6 +12,5 @@ class Product(BaseModel):
 class getProduct(BaseModel):
     id: uuid
     name: str
-    description: str
     price: float
     quantity: int

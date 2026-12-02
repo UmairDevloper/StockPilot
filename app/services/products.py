@@ -1,13 +1,16 @@
 from app.models.product import Product, getProduct
 from pathlib import Path
 import json
+from typing import Any
+from fastapi import HTTPException
+from fastapi.responses import JSONResponse
 
 
 DATA_FILE = Path(__file__).parent.parent.parent / "data" / "products.json"
 DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
 
 
-def create_product(product: Product) -> Product:
+def create_product(product: Product) -> Any:
     # Logic to create a product in the database
 
     if (
@@ -17,15 +20,19 @@ def create_product(product: Product) -> Product:
         or product.price is None
         or product.quantity is None
     ):
-        raise ValueError(
-            "Product ID, name, description, price, and quantity cannot be None"
+        raise HTTPException(
+            status_code=400,
+            detail="Product ID, name, description, price, and quantity cannot be None"
         )
 
     if DATA_FILE.exists():
         with open(DATA_FILE, "r") as file:
             products = json.load(file)
             if any(prod["name"] == str(product.name) for prod in products):
-                raise ValueError("Product with the same name already exists")
+                raise HTTPException(
+                    status_code=400,
+                    detail="Product with the same name already exists"
+                )
             else:
                 with open(DATA_FILE, "w") as file:
                     products.append(product.model_dump(mode="json"))
@@ -34,24 +41,37 @@ def create_product(product: Product) -> Product:
         with open(DATA_FILE, "w") as file:
             json.dump([product.model_dump(mode="json")], file, indent=4)
 
-    return {
-        "message": "Product created successfully",
-        "product": product.model_dump(mode="json"),
-    }
+    return JSONResponse(
+        status_code=201,
+        content={
+            "message": "Product created successfully",
+            "product": product.model_dump(mode="json"),
+        },
+    )
 
 
-def get_all_products() -> list[getProduct]:
+def get_all_products(skip: int | None = None, limit: int | None = None) -> Any:
     # Logic to retrieve all products from the database
 
     if DATA_FILE.exists():
         with open(DATA_FILE, "r") as file:
             products = json.load(file)
-            return [getProduct(**prod) for prod in products]
+            if skip is not None:
+                products = products[skip:]
+            if limit is not None:
+                products = products[:limit]
+            return JSONResponse(
+                status_code=200,
+                content=[getProduct(**prod).model_dump(mode="json") for prod in products],
+            )
     else:
-        return []
+        return JSONResponse(
+            status_code=200,
+            content=[],
+        )
 
 
-def get_product(product_id: str) -> getProduct:
+def get_product(product_id: str) -> Any:
     # Logic to retrieve a product from the database
 
     if DATA_FILE.exists():
@@ -59,12 +79,18 @@ def get_product(product_id: str) -> getProduct:
             products = json.load(file)
             for prod in products:
                 if prod["id"] == product_id:
-                    return getProduct(**prod)
+                    return JSONResponse(
+                        status_code=200,
+                        content=getProduct(**prod).model_dump(mode="json"),
+                    )
     else:
-        raise ValueError("Product not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
 
 
-def update_product(product_id: str, product: Product) -> getProduct:
+def update_product(product_id: str, product: Product) -> Any:
     # Logic to update a product in the database
 
     if DATA_FILE.exists():
@@ -75,9 +101,15 @@ def update_product(product_id: str, product: Product) -> getProduct:
                     prod.update(product.model_dump(mode="json"))
                     with open(DATA_FILE, "w") as file:
                         json.dump(products, file, indent=4)
-                    return getProduct(**prod)
+                    return JSONResponse(
+                        status_code=200,
+                        content=getProduct(**prod).model_dump(mode="json"),
+                    )
     else:
-        raise ValueError("Product not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
 
 
 def delete_product(product_id: str) -> dict:
@@ -91,6 +123,15 @@ def delete_product(product_id: str) -> dict:
                     products.remove(prod)
                     with open(DATA_FILE, "w") as file:
                         json.dump(products, file, indent=4)
-                    return {"message": "Product deleted successfully"}
+                    return JSONResponse(
+                        status_code=200,
+                        content={"message": "Product deleted successfully"}
+                    )
     else:
-        raise ValueError("Product not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
+
+
+

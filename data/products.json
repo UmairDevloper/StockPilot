@@ -12,5 +12,33 @@
         "description": "samsung galaxy 20 ultra",
         "price": 130298.0,
         "quantity": 233
+    },
+    {
+        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "name": "infinix",
+        "description": "mote 10 pro",
+        "price": 23000.0,
+        "quantity": 12
+    },
+    {
+        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "name": "redmi",
+        "description": "mote 10",
+        "price": 234500.0,
+        "quantity": 123
+    },
+    {
+        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "name": "google",
+        "description": "pixel mote 10",
+        "price": 234500.0,
+        "quantity": 123
+    },
+    {
+        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "name": "Xioami",
+        "description": "pixel 10",
+        "price": 23870.0,
+        "quantity": 234
     }
 ]
